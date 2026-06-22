@@ -1,21 +1,21 @@
 from fastapi import FastAPI
 
+from app.api.router import api_router
+from app.core.config import settings
+from app.core.lifespan import lifespan
+
 app = FastAPI(
-    title="SupplyChain AI Copilot",
-    description="Enterprise Multi-Agent AI Copilot for Supply Chain",
-    version="0.1.0"
+    title=settings.app_name,
+    version=settings.app_version,
+    lifespan=lifespan,
 )
+
+app.include_router(api_router)
 
 
 @app.get("/")
 def root():
     return {
-        "message": "Welcome to SupplyChain AI Copilot 🚀"
-    }
-
-
-@app.get("/health")
-def health():
-    return {
-        "status": "healthy"
+        "message": f"Welcome to {settings.app_name}",
+        "version": settings.app_version,
     }
