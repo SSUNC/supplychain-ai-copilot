@@ -5,11 +5,13 @@ from app.core.config import settings
 
 DATABASE_URL = "sqlite:///./supplychain.db"
 
+# Create the SQLAlchemy Engine
 engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False},
+    settings.database_url,
+    echo=True
 )
 
+# Create a Session Factory
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,

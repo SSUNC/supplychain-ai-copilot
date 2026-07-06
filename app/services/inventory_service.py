@@ -1,33 +1,32 @@
+from sqlalchemy.orm import Session
+
 from app.repositories.inventory_repository import InventoryRepository
 
 
 class InventoryService:
     """
-    Business logic related to inventory.
+    Service layer for inventory business logic.
     """
 
-    def __init__(self):
-        self.repository = InventoryRepository()
+    def __init__(self, db: Session):
+        self.repository = InventoryRepository(db)
 
     def get_inventory(self, product_name: str):
         """
-        Returns inventory details along with inventory status.
+        Retrieve inventory information.
         """
 
-        product = self.repository.get_inventory(product_name)
+        inventory = self.repository.get_inventory(product_name)
 
-        if product is None:
-            return {
-                "message": f"Product '{product_name}' not found."
-            }
-
-        # -------- Business Logic --------
-        if product["stock"] <= product["reorder_point"]:
-            inventory_status = "REORDER REQUIRED"
-        else:
-            inventory_status = "STOCK SUFFICIENT"
+        if not inventory:
+            return None
 
         return {
-            **product,
-            "inventory_status": inventory_status
+            "product": inventory.product,
+            "warehouse": inventory.warehouse,
+            "stock": inventory.stock,
+            "safety_stock": inventory.safety_stock,
+            "reorder_point": inventory.reorder_point,
+            "unit": inventory.unit,
+            "needs_restock": inventory.stock < inventory.reorder_point,
         }
