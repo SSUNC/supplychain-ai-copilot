@@ -2,7 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal
+from app.schemas.inventory import InventoryCreate, InventoryResponse
 from app.services.inventory_service import InventoryService
+
 
 router = APIRouter(
     prefix="/inventory",
@@ -18,7 +20,11 @@ def get_db():
         db.close()
 
 
-@router.get("/{product_name}")
+@router.get(
+    "/{product_name}",
+    response_model=InventoryResponse
+)
+
 def get_inventory(
     product_name: str,
     db: Session = Depends(get_db),
@@ -34,3 +40,17 @@ def get_inventory(
         )
 
     return inventory
+
+@router.post(
+    "",
+    response_model=InventoryResponse,
+    status_code=201,
+)
+
+def create_inventory(
+    inventory: InventoryCreate,
+    db: Session = Depends(get_db),
+):
+    service = InventoryService(db)
+
+    return service.create_inventory(inventory)
