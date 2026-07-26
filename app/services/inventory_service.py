@@ -1,7 +1,10 @@
 from sqlalchemy.orm import Session
 
 from app.repositories.inventory_repository import InventoryRepository
-from app.schemas.inventory import InventoryCreate, InventoryResponse
+from app.schemas.inventory import (
+    InventoryCreate, 
+    InventoryResponse,
+    InventoryUpdate,)
 
 
 class InventoryService:
@@ -31,6 +34,7 @@ class InventoryService:
             unit=inventory.unit,
             needs_restock=inventory.stock < inventory.reorder_point,
         )
+    
     def create_inventory(self, inventory_data: InventoryCreate):
         """
         Create a new inventory record.
@@ -47,3 +51,40 @@ class InventoryService:
             unit=inventory.unit,
             needs_restock=inventory.stock < inventory.reorder_point,
         )
+
+    def update_inventory(
+        self,
+        product_name: str,
+        inventory: InventoryUpdate,
+    ):
+        """
+        Update an existing inventory record.
+        """
+        updated_inventory = self.repository.update_inventory(
+            product_name,
+            inventory
+        )
+
+        if not updated_inventory:
+            return None
+
+        return InventoryResponse(
+            product=updated_inventory.product,
+            warehouse=updated_inventory.warehouse,
+            stock=updated_inventory.stock,
+            safety_stock=updated_inventory.safety_stock,
+            reorder_point=updated_inventory.reorder_point,
+            unit=updated_inventory.unit,
+            needs_restock=(
+                updated_inventory.stock
+                < updated_inventory.reorder_point
+            ),
+        )
+
+
+    def delete_inventory(self, product_name: str):
+        """
+        Delete an inventory record.
+        """
+
+        return self.repository.delete_inventory(product_name)
